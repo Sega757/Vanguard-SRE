@@ -17,6 +17,32 @@ An LLM proposes plans, patch hypotheses, and diagnostics in the **Control Plane*
 
 ## Architecture & Zero Trust Boundary
 
+```mermaid
+flowchart LR
+    subgraph CP["Control Plane (TypeScript / React / Node.js)"]
+        UI["Operator UI & HITL Gates"]
+        LLM["LLM Planner & Hypothesis Engine"]
+        API["Control Server & Audit Log"]
+        UI --> API
+        LLM --> API
+    end
+
+    subgraph BR["Zero-Trust Boundary"]
+        BRIDGE["Bridge v2.1\nHMAC-SHA256 + Nonce\nFail-Closed Adapter"]
+    end
+
+    subgraph EP["Execution Plane (Python / Linux / WSL2)"]
+        DAG["Deterministic DAG Runner"]
+        SBX["Isolated Sandbox / OS Tools"]
+        RB["3-Layer State Rollback Engine"]
+        DAG --> SBX
+        SBX -->|Failure / Drift| RB
+    end
+
+    API <-->|Signed Canonical JSON| BRIDGE
+    BRIDGE <-->|Verified Commands & Telemetry| DAG
+```
+
 | Plane | Stack & Runtime | Responsibilities | Secret Isolation |
 | :--- | :--- | :--- | :--- |
 | **`control-plane/`** | TypeScript, Express, Vite, React, Zod, Firebase Auth/Firestore, WebSockets | Multi-LLM routing, DAG visualization, RBAC + RFC 6238 TOTP 2FA, Telegram two-way HITL operator control, HMAC audit verification | Holds `GEMINI_API_KEY`, optional LLM keys, `TELEGRAM_BOT_TOKEN`, `GITHUB_TOKEN`, `TRANSPONDER_SECRET`, `VANGUARD_BRIDGE_HMAC_SECRET` |
