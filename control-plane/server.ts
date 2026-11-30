@@ -228,7 +228,7 @@ async function startServer() {
       return;
     }
 
-    const scriptPath = path.resolve(__dirname, 'vanguard_bridge_agent.py');
+    const scriptPath = path.resolve(__dirname, '..', 'execution-plane', 'vanguard_bridge_agent.py');
     if (!fs.existsSync(scriptPath)) {
       res.status(404).json({ ok: false, error: 'Файл vanguard_bridge_agent.py не найден на сервере.' });
       return;
@@ -945,6 +945,33 @@ async function startServer() {
           'HIGH',
           `Python Bridge подтвердил SIGKILL и восстановление git commit ${data.restoredCommit}`,
           { restoredCommit: data.restoredCommit, reason: data.reason },
+          'live_bridge'
+        );
+        emitAndBroadcastEvent(ev);
+      } else if (data.type === 'APPROVAL_REQUIRED') {
+        const ev = runtime.emitSystemSecurityEvent(
+          data.sessionId,
+          'APPROVAL_REQUIRED',
+          'HIGH',
+          `[LIVE_BRIDGE] Запрос HITL-подтверждения для ${data.tool} (${data.effectClass}): ${data.summary}`,
+          {
+            effectId: data.effectId,
+            sid: data.sid,
+            tool: data.tool,
+            idempotencyKey: data.idempotencyKey,
+            expectedAnchorHash: data.expectedAnchorHash,
+          },
+          'live_bridge'
+        );
+        emitAndBroadcastEvent(ev);
+        broadcastToSession(data.sessionId, { type: 'approval:required', payload: data });
+      } else if (data.type === 'BRIDGE_ACK') {
+        const ev = runtime.emitSystemSecurityEvent(
+          data.sessionId || 'system_bridge',
+          'BRIDGE_ACK',
+          'INFO',
+          `[LIVE_BRIDGE] ${data.message}`,
+          { effectId: data.effectId || null, decision: data.decision || null },
           'live_bridge'
         );
         emitAndBroadcastEvent(ev);

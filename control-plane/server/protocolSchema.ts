@@ -162,7 +162,7 @@ export const BridgePayloadSchema = z.discriminatedUnion('type', [
 export const BridgeSignedEnvelopeSchema = z.object({
   timestamp: z.number().int().positive(),
   nonce: z.string().min(8).max(128),
-  signature: z.string().max(128),
+  signature: z.string().regex(/^[a-f0-9]{64}$/i, 'Ожидается 64-символьная hex-подпись HMAC-SHA256'),
   payload: z.record(z.string(), z.unknown()),
 });
 
@@ -181,14 +181,17 @@ export const WsClientMessageSchema = z.object({
 
 export function canonicalJson(obj: unknown): string {
   if (obj === null || typeof obj !== 'object') {
+    if (typeof obj === 'number' && !Number.isFinite(obj)) {
+      throw new Error('Non-finite numbers (NaN/Infinity) are forbidden in canonicalJson');
+    }
     return JSON.stringify(obj);
   }
   if (Array.isArray(obj)) {
-    return '[' + obj.map(canonicalJson).join(',') + ']';
+    return '[' + obj.map((item) => (item === undefined ? 'null' : canonicalJson(item))).join(',') + ']';
   }
-  const entries = Object.entries(obj as Record<string, unknown>).sort(([a], [b]) =>
-    a < b ? -1 : a > b ? 1 : 0
-  );
+  const entries = Object.entries(obj as Record<string, unknown>)
+    .filter(([, v]) => v !== undefined)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
   return '{' + entries.map(([k, v]) => `${JSON.stringify(k)}:${canonicalJson(v)}`).join(',') + '}';
 }
 
@@ -205,12 +208,14 @@ export function signBridgeEnvelope(
   payload: Record<string, unknown>,
   secret: string
 ): { timestamp: number; nonce: string; signature: string; payload: Record<string, unknown> } {
+  const trimmedSecret = secret.trim();
+  if (!trimmedSecret) {
+    throw new Error('VANGUARD_BRIDGE_HMAC_SECRET is required to sign bridge envelopes (fail-closed)');
+  }
   const timestamp = Date.now();
   const nonce = crypto.randomBytes(12).toString('hex');
   const body = canonicalJson({ timestamp, nonce, payload });
-  const signature = secret
-    ? crypto.createHmac('sha256', secret).update(body, 'utf8').digest('hex')
-    : '';
+  const signature = crypto.createHmac('sha256', trimmedSecret).update(body, 'utf8').digest('hex');
   return { timestamp, nonce, signature, payload };
 }
 
@@ -219,6 +224,14 @@ export function verifyBridgeEnvelope(
   secret: string,
   maxSkewSec = 30
 ): { ok: true; payload: Record<string, unknown>; timestamp: number } | { ok: false; error: string } {
+  const trimmedSecret = secret.trim();
+  if (!trimmedSecret) {
+    return {
+      ok: false,
+      error: 'VANGUARD_BRIDGE_HMAC_SECRET не задан на сервере (fail-closed: /ws/bridge заблокирован)',
+    };
+  }
+
   const parsed = BridgeSignedEnvelopeSchema.safeParse(raw);
   if (!parsed.success) {
     return { ok: false, error: `Некорректный формат конверта моста: ${parsed.error.issues[0]?.message}` };
@@ -244,14 +257,12 @@ export function verifyBridgeEnvelope(
     return { ok: false, error: 'Обнаружен повтор nonce (replay-атака отклонена)' };
   }
 
-  if (secret) {
-    const body = canonicalJson({ timestamp, nonce, payload });
-    const expected = crypto.createHmac('sha256', secret).update(body, 'utf8').digest('hex');
-    const sigBuf = Buffer.from(signature, 'utf8');
-    const expBuf = Buffer.from(expected, 'utf8');
-    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
-      return { ok: false, error: 'Неверная подпись HMAC-SHA256 пакета моста' };
-    }
+  const body = canonicalJson({ timestamp, nonce, payload });
+  const expected = crypto.createHmac('sha256', trimmedSecret).update(body, 'utf8').digest('hex');
+  const sigBuf = Buffer.from(signature.toLowerCase(), 'utf8');
+  const expBuf = Buffer.from(expected, 'utf8');
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+    return { ok: false, error: 'Неверная подпись HMAC-SHA256 пакета моста' };
   }
 
   seenBridgeNonces.set(nonce, now + maxSkewSec * 2000);

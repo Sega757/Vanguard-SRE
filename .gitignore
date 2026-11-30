@@ -1,0 +1,39 @@
+# Environment & secrets (Zero Trust boundary)
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+
+# Vanguard Control Plane runtime state
+.vanguard-state.json
+.vanguard-state.json.tmp
+**/.vanguard-state.json
+**/.vanguard-state.json.tmp
+
+# Vanguard Execution Plane local runtime artifacts
+execution-plane/workspace/
+execution-plane/anchor.json
+*.wal
+*.log
+
+# Node / TypeScript / Vite / Firebase
+node_modules/
+control-plane/dist/
+control-plane/.vite/
+.firebase/
+firebase-debug.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# OS junk
+.DS_Store
+Thumbs.db
