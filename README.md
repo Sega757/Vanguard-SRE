@@ -1,5 +1,12 @@
 # Vanguard SRE
 
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React](https://img.shields.io/badge/React-Control%20Plane-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Protocol](https://img.shields.io/badge/Bridge-v2.1%20HMAC--SHA256-00C853?style=for-the-badge&logo=letsencrypt&logoColor=white)](#architecture--zero-trust-boundary)
+[![Security](https://img.shields.io/badge/Architecture-Zero--Trust%20Fail--Closed-D32F2F?style=for-the-badge&logo=shield&logoColor=white)](#architecture--zero-trust-boundary)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue?style=for-the-badge)](./LICENSE)
+
 Unified deterministic framework for operating autonomous Site Reliability Engineering (SRE) agents across a strict **Zero Trust boundary** between the reasoning/control layer and the OS-level execution layer.
 
 ![Vanguard SRE Architecture](docs/architecture.png)
