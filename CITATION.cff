@@ -1,40 +1,27 @@
-```yaml
-cff-version: 1.1.0
-title: "Vanguard SRE: Fail-Closed Autonomous SRE and State Rollback Engine"
-message: "If you use this software or architecture in your work, please cite it as below."
+cff-version: 1.2.0
+message: "If you use or reference Vanguard SRE in your work, please cite it using the metadata below."
 type: software
-
-authors:
-  - given-names: "Sergey"
-    family-names: "Bogdanov"
-    orcid: "https://orcid.org/0009-0002-6923-2160"
-    
-version: v1.0.0
-date-released: 2026-12-18
-
-repository-code: "https://github.com/Sega757/Vanguard-SRE"
+title: "Vanguard SRE: Fail-Closed Autonomous SRE & State Rollback Engine"
+version: "2.1.0"
+date-released: "2026-12-17"
 license: Apache-2.0
-
+repository-code: "https://github.com/Sega757/Vanguard-SRE"
+url: "https://vanguard-sre-website.vercel.app/"
 abstract: >-
-  Vanguard SRE is a deterministic framework for operating autonomous
-  Site Reliability Engineering agents across a zero-trust boundary
-  between a control plane and an execution plane. It combines
-  multi-agent task planning, HMAC-SHA256 authenticated communication,
-  cross-language canonical JSON verification, replay protection,
-  human-in-the-loop approval gates, isolated verification, content-
-  addressable storage, crash-tolerant audit logging, and multi-layer
-  rollback mechanisms. The system is designed to constrain automated
-  execution and support recovery from failed or unsafe operations.
-
+  Unified deterministic framework for operating autonomous Site Reliability
+  Engineering (SRE) agents across a strict Zero-Trust boundary between a
+  TypeScript/React Control Plane and an isolated Python Execution Plane
+  connected via HMAC-SHA256 Bridge Protocol v2.1, with CAS, HMAC-chained WAL,
+  and three-layer state rollbacks.
+authors:
+  - family-names: "Bogdanov"
+    given-names: "Sergey"
+    orcid: "https://orcid.org/0009-0002-6923-2160"
 keywords:
-  - site reliability engineering
-  - autonomous agents
-  - AI agent security
-  - zero-trust architecture
-  - HMAC-SHA256
-  - human-in-the-loop
-  - state rollback
-  - execution isolation
-  - audit logging
-  - deterministic systems
-```
+  - "autonomous-agents"
+  - "site-reliability-engineering"
+  - "zero-trust"
+  - "hmac-sha256"
+  - "state-rollback"
+  - "write-ahead-log"
+  - "deterministic-execution"
