@@ -1,5 +1,5 @@
 ```yaml
-cff-version: 1.2.0
+cff-version: 1.1.0
 title: "Vanguard SRE: Fail-Closed Autonomous SRE and State Rollback Engine"
 message: "If you use this software or architecture in your work, please cite it as below."
 type: software
@@ -8,6 +8,9 @@ authors:
   - given-names: "Sergey"
     family-names: "Bogdanov"
     orcid: "https://orcid.org/0009-0002-6923-2160"
+    
+version: v1.0.0
+date-released: 2026-12-18
 
 repository-code: "https://github.com/Sega757/Vanguard-SRE"
 license: Apache-2.0
